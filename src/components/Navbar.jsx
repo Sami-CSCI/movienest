@@ -36,8 +36,8 @@ function Navbar() {
 
   function linkClass({ isActive }) {
     return isActive
-      ? "rounded-lg bg-brand-primary px-3 py-2 text-sm font-semibold text-brand-secondary"
-      : "rounded-lg px-3 py-2 text-sm font-semibold text-tertiary hover:bg-primary_hover hover:text-secondary";
+      ? "inline-block rounded-lg bg-brand-primary px-3 py-2 text-sm font-semibold text-brand-secondary"
+      : "inline-block rounded-lg px-3 py-2 text-sm font-semibold text-tertiary hover:bg-primary_hover hover:text-secondary";
   }
 
   return (
