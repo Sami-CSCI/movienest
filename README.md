@@ -16,6 +16,7 @@ them, save the ones you like to your account, and mark them as watched.
 - Two roles, **user** and **admin**. The server checks the role on every protected request.
 - Users save favourites, mark them as To watch or Watched, delete them, and see their dashboard.
 - Admins add, edit and delete movies, change roles, delete users, and read the contact messages.
+- Every movie has a poster image, with a coloured card as a backup if the image cannot load.
 - Every form is validated on the server and shows clear errors.
 - Optional email notifications (welcome email, new contact message) with Brevo.
 
@@ -35,7 +36,7 @@ backend/
   server.js        starts the API
   db.js            MySQL connection
   setup.js         creates the tables, starter movies and first admin
-  database/        schema.sql and seed.sql
+  database/        schema.sql, seed.sql and posters.sql
   middleware/      login check, admin check, error handling
   routes/          auth, movies, favourites, messages, users
   utils/           validation and email
@@ -195,4 +196,6 @@ To run the API tests: `cd backend`, then `npm test`. They use a separate databas
 - The favourites page started from the "React Favourites Application" in the course tutorial
   *JSON, React and Local Storage*.
 - The backend follows the course tutorials *CRUD with React, Node and MySQL* and *TaskFlow*.
+- The movie posters are loaded from the Wikipedia article of each movie. They belong to their film studios
+  and are used here only for a school project.
 - Phase 2 was written with the help of an AI assistant (Claude).
