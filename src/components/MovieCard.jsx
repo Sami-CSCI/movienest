@@ -6,7 +6,7 @@ function MovieCard({ movie }) {
   return (
     <Link to={`/movies/${movie.id}`} className="group flex flex-col gap-3">
       <div className="transition duration-200 group-hover:-translate-y-1">
-        <Poster title={movie.title} year={movie.year} colors={movie.colors} />
+        <Poster title={movie.title} year={movie.year} colors={[movie.color1, movie.color2]} />
       </div>
       <div className="flex items-center justify-between">
         <Badge color="brand" size="sm">

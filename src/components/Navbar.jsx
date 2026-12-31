@@ -1,17 +1,38 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../AuthContext";
 
-const links = [
+const publicLinks = [
   { to: "/", label: "Home" },
   { to: "/movies", label: "Movies" },
   { to: "/features", label: "Features" },
-  { to: "/favourites", label: "Favourites" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];
 
 function Navbar() {
   const [open, setOpen] = useState(false);
+  const { user, loading, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const links = [...publicLinks];
+  if (user) links.push({ to: "/favourites", label: "Favourites" }, { to: "/dashboard", label: "Dashboard" });
+  if (user?.role === "admin") links.push({ to: "/admin", label: "Admin" });
+  if (!user && !loading) links.push({ to: "/login", label: "Log in" }, { to: "/signup", label: "Sign up" });
+
+  function handleLogout() {
+    logout();
+    setOpen(false);
+    navigate("/");
+  }
+
+  const logoutButton = user && (
+    <li>
+      <button type="button" className={linkClass({ isActive: false })} onClick={handleLogout}>
+        Log out
+      </button>
+    </li>
+  );
 
   function linkClass({ isActive }) {
     return isActive
@@ -27,7 +48,7 @@ function Navbar() {
           MovieNest
         </Link>
 
-        <ul className="hidden gap-1 md:flex">
+        <ul className="hidden gap-1 lg:flex">
           {links.map((link) => (
             <li key={link.to}>
               <NavLink to={link.to} end className={linkClass}>
@@ -35,11 +56,12 @@ function Navbar() {
               </NavLink>
             </li>
           ))}
+          {logoutButton}
         </ul>
 
         <button
           type="button"
-          className="rounded-lg border border-primary px-3 py-1.5 text-secondary md:hidden"
+          className="rounded-lg border border-primary px-3 py-1.5 text-secondary lg:hidden"
           onClick={() => setOpen(!open)}
         >
           {open ? "✕" : "☰"}
@@ -47,7 +69,7 @@ function Navbar() {
       </nav>
 
       {open && (
-        <ul className="flex flex-col gap-1 border-t border-secondary px-4 py-3 md:hidden">
+        <ul className="flex flex-col gap-1 border-t border-secondary px-4 py-3 lg:hidden">
           {links.map((link) => (
             <li key={link.to}>
               <NavLink to={link.to} end className={linkClass} onClick={() => setOpen(false)}>
@@ -55,6 +77,7 @@ function Navbar() {
               </NavLink>
             </li>
           ))}
+          {logoutButton}
         </ul>
       )}
     </header>
