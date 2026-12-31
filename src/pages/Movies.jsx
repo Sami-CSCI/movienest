@@ -2,11 +2,14 @@ import { useState } from "react";
 import { Button } from "@/components/base/buttons/button";
 import MovieCard from "../components/MovieCard";
 import PageHeader from "../components/PageHeader";
-import movies from "../data/movies";
+import ErrorBox from "../components/ErrorBox";
+import genreList from "../data/genres";
+import useMovies from "../useMovies";
 
-const genres = ["All", "Action", "Sci-Fi", "Drama", "Comedy", "Animation"];
+const genres = ["All", ...genreList];
 
 function Movies() {
+  const { movies, loading, error } = useMovies();
   const [search, setSearch] = useState("");
   const [genre, setGenre] = useState("All");
 
@@ -47,7 +50,10 @@ function Movies() {
         />
       </div>
 
-      {filteredMovies.length === 0 ? (
+      <ErrorBox text={error} />
+      {loading && <p className="py-10 text-center text-tertiary">Loading movies...</p>}
+
+      {!loading && !error && filteredMovies.length === 0 ? (
         <p className="py-10 text-center text-tertiary">No movies match your search.</p>
       ) : (
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">

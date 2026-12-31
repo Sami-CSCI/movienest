@@ -1,9 +1,11 @@
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
 import MovieCard from "../components/MovieCard";
-import movies from "../data/movies";
+import ErrorBox from "../components/ErrorBox";
+import useMovies from "../useMovies";
 
 function Home() {
+  const { movies, loading, error } = useMovies();
   const topMovies = [...movies].sort((a, b) => b.rating - a.rating).slice(0, 4);
 
   return (
@@ -28,6 +30,8 @@ function Home() {
           <h2 className="text-2xl font-bold text-primary">Top rated</h2>
           <Button color="link-color" href="#/movies">See all →</Button>
         </div>
+        <ErrorBox text={error} />
+        {loading && <p className="text-tertiary">Loading movies...</p>}
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
           {topMovies.map((movie) => (
             <MovieCard key={movie.id} movie={movie} />

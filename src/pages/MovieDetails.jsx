@@ -1,44 +1,78 @@
-import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
+import api, { getErrorMessage } from "../api";
+import { useAuth } from "../AuthContext";
+import ErrorBox from "../components/ErrorBox";
 import Poster from "../components/Poster";
-import movies from "../data/movies";
-import { loadFavourites, saveFavourites } from "../favourites";
 
 function MovieDetails() {
   const { id } = useParams();
-  const movie = movies.find((item) => item.id === Number(id));
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [movie, setMovie] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
 
-  const [saved, setSaved] = useState(
-    () => loadFavourites().some((item) => item.title === movie?.title)
-  );
+  useEffect(() => {
+    async function fetchMovie() {
+      try {
+        const res = await api.get(`/movies/${id}`);
+        setMovie(res.data);
+      } catch (err) {
+        setError(getErrorMessage(err));
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchMovie();
+  }, [id]);
+
+  useEffect(() => {
+    async function checkSaved() {
+      if (!user) return setSaved(false);
+
+      try {
+        const res = await api.get("/favourites");
+        setSaved(res.data.some((item) => item.movie_id === Number(id)));
+      } catch (err) {
+        setError(getErrorMessage(err));
+      }
+    }
+
+    checkSaved();
+  }, [id, user]);
+
+  if (loading) return <p className="py-20 text-center text-tertiary">Loading...</p>;
 
   if (!movie) {
     return (
       <div className="py-20 text-center">
-        <h1 className="text-2xl font-bold text-primary">Movie not found</h1>
+        <h1 className="text-2xl font-bold text-primary">{error}</h1>
         <Button href="#/movies" className="mt-6">Back to movies</Button>
       </div>
     );
   }
 
-  function handleSave() {
-    const favourites = loadFavourites();
-    const newFavourite = {
-      id: Date.now(),
-      title: movie.title,
-      genre: movie.genre
-    };
+  async function handleSave() {
+    if (!user) return navigate("/login", { state: { from: `/movies/${id}` } });
+    setError("");
 
-    saveFavourites([...favourites, newFavourite]);
-    setSaved(true);
+    try {
+      await api.post("/favourites", { movie_id: movie.id });
+      setSaved(true);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
   }
 
   return (
     <div className="grid gap-10 md:grid-cols-[280px_1fr]">
       <div className="mx-auto w-full max-w-[280px]">
-        <Poster title={movie.title} year={movie.year} colors={movie.colors} />
+        <Poster title={movie.title} year={movie.year} colors={[movie.color1, movie.color2]} />
       </div>
 
       <div>
@@ -56,6 +90,7 @@ function MovieDetails() {
         <p className="mt-4 text-secondary">
           <span className="font-semibold">Director:</span> {movie.director}
         </p>
+        <ErrorBox text={error} />
 
         <div className="mt-8 flex flex-wrap gap-3">
           <Button size="lg" onClick={handleSave} isDisabled={saved}>

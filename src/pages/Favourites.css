@@ -40,7 +40,8 @@
   color: #344054;
 }
 
-.favourites-box input {
+.favourites-box select {
+  background: white;
   padding: 11px;
   border: 1px solid #cbd2dc;
   border-radius: 8px;
@@ -48,7 +49,7 @@
   font-weight: normal;
 }
 
-.favourites-box input:focus {
+.favourites-box select:focus {
   outline: 2px solid #9e77ed;
   border-color: #9e77ed;
 }
@@ -66,6 +67,22 @@
   gap: 12px;
   padding: 12px 0;
   border-bottom: 1px solid #e3e7ed;
+}
+
+.favourite-list .status {
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f4ebff;
+  color: #6941c6;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.favourite-list .actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
 }
 
 @media (max-width: 520px) {

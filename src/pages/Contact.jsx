@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Button } from "@/components/base/buttons/button";
+import api, { getErrorMessage } from "../api";
+import ErrorBox from "../components/ErrorBox";
+import { inputClass } from "../components/Field";
 import PageHeader from "../components/PageHeader";
-
-const inputClass =
-  "w-full rounded-lg border border-primary bg-primary px-3.5 py-2.5 text-primary shadow-xs outline-none focus:border-brand focus:ring-2 focus:ring-brand";
 
 function Contact() {
   const [name, setName] = useState("");
@@ -11,10 +11,13 @@ function Contact() {
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState({});
+  const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setSuccess("");
     let validationErrors = {};
 
     if (name.trim() === "") validationErrors.name = "Name is required";
@@ -25,16 +28,20 @@ function Contact() {
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      setSuccess("");
-    } else {
-      const formData = { name, email, subject, message };
-      console.log(formData);
+      return;
+    }
+
+    try {
+      await api.post("/messages", { name, email, subject, message });
       setSuccess("Your message has been sent successfully!");
       setErrors({});
       setName("");
       setEmail("");
       setSubject("");
       setMessage("");
+    } catch (err) {
+      setErrors(err.response?.data?.errors || {});
+      setError(getErrorMessage(err));
     }
   };
 
@@ -73,6 +80,7 @@ function Contact() {
 
         <Button type="submit" size="lg">Send message</Button>
 
+        <ErrorBox text={error} />
         {success && <p className="rounded-lg bg-success-primary p-3 text-sm font-medium text-success-primary">{success}</p>}
       </form>
     </div>

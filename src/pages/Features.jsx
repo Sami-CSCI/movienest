@@ -19,7 +19,22 @@ const features = [
   {
     icon: "❤️",
     title: "Favourites list",
-    text: "Save movies to your favourites. The list stays there even after you refresh the page.",
+    text: "Save movies to your account, and mark each one as To watch or Watched.",
+  },
+  {
+    icon: "👤",
+    title: "Your own account",
+    text: "Sign up once and find the same list on your phone and your laptop.",
+  },
+  {
+    icon: "📊",
+    title: "Dashboard",
+    text: "See how many movies you saved, how many you watched and what to watch next.",
+  },
+  {
+    icon: "🛠️",
+    title: "Admin area",
+    text: "Admins add, edit and delete movies, manage the users and read the messages.",
   },
   {
     icon: "📱",
