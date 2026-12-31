@@ -43,6 +43,7 @@ function validateMovie(body = {}) {
     description: clean(body.description),
     color1: clean(body.color1),
     color2: clean(body.color2),
+    poster_url: clean(body.poster_url),
   };
   const errors = {};
 
@@ -59,6 +60,11 @@ function validateMovie(body = {}) {
   }
   if (!/^#[0-9a-f]{6}$/i.test(data.color1)) errors.color1 = "Choose a colour";
   if (!/^#[0-9a-f]{6}$/i.test(data.color2)) errors.color2 = "Choose a colour";
+  // The poster is optional
+  if (data.poster_url.length > 500) errors.poster_url = "Poster link must be at most 500 characters";
+  else if (data.poster_url && !/^https:\/\/\S+$/i.test(data.poster_url)) {
+    errors.poster_url = "Poster link must start with https://";
+  }
 
   return { data, errors };
 }

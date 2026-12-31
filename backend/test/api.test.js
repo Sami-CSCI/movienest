@@ -91,6 +91,14 @@ test("only admins can change movies", async () => {
   assert.equal((await call("GET", "/api/movies/1abc")).status, 400);
 });
 
+test("movie posters", async () => {
+  const movies = (await call("GET", "/api/movies")).body;
+  assert.ok(movies.every((item) => item.poster_url.startsWith("https://")));
+  const bad = await call("POST", "/api/movies", { body: { ...movie, poster_url: "javascript:alert(1)" }, token: adminToken });
+  assert.equal(bad.status, 400);
+  assert.ok(bad.body.errors.poster_url);
+});
+
 test("favourites belong to one user", async () => {
   assert.equal((await call("GET", "/api/favourites")).status, 401);
   const made = await call("POST", "/api/favourites", { token: userToken, body: { movie_id: 1 } });

@@ -17,9 +17,18 @@ async function setupDatabase() {
     await connection.query("USE ??", [database]);
     await connection.query(readSql("schema.sql"));
 
+    // Databases made before posters existed do not have this column yet
+    const [posterColumn] = await connection.query("SHOW COLUMNS FROM movies LIKE 'poster_url'");
+    if (posterColumn.length === 0) {
+      await connection.query("ALTER TABLE movies ADD poster_url VARCHAR(500) NOT NULL DEFAULT '' AFTER color2");
+      await connection.query(readSql("posters.sql"));
+      console.log("Added the movie posters");
+    }
+
     const [movies] = await connection.query("SELECT id FROM movies LIMIT 1");
     if (movies.length === 0) {
       await connection.query(readSql("seed.sql"));
+      await connection.query(readSql("posters.sql"));
       console.log("Added the starter movies");
     }
 

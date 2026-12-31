@@ -72,7 +72,7 @@ function MovieDetails() {
   return (
     <div className="grid gap-10 md:grid-cols-[280px_1fr]">
       <div className="mx-auto w-full max-w-[280px]">
-        <Poster title={movie.title} year={movie.year} colors={[movie.color1, movie.color2]} />
+        <Poster movie={movie} />
       </div>
 
       <div>

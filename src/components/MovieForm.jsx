@@ -15,6 +15,7 @@ const emptyMovie = {
   description: "",
   color1: "#6d28d9",
   color2: "#0ea5e9",
+  poster_url: "",
 };
 
 // One form for both: with a movie it edits (PUT), without one it adds (POST)
@@ -67,6 +68,10 @@ function MovieForm({ movie, onSaved, onCancel }) {
         <Field label="Duration" error={errors.duration}>{input("duration", { placeholder: "2h 10m" })}</Field>
         <Field label="Poster colour 1" error={errors.color1}>{input("color1", { type: "color", className: "h-11 w-full" })}</Field>
         <Field label="Poster colour 2" error={errors.color2}>{input("color2", { type: "color", className: "h-11 w-full" })}</Field>
+      </div>
+
+      <div className="mt-5">
+        <Field label="Poster image link (optional)" error={errors.poster_url}>{input("poster_url", { type: "url", placeholder: "https://..." })}</Field>
       </div>
 
       <div className="mt-5">
