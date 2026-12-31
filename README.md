@@ -192,3 +192,4 @@ To run the API tests: `cd backend`, then `npm test`. They use a separate databas
 - The favourites page started from the "React Favourites Application" in the course tutorial
   *JSON, React and Local Storage*.
 - The backend follows the course tutorials *CRUD with React, Node and MySQL* and *TaskFlow*.
+- Phase 2 was written with the help of an AI assistant (Claude).
