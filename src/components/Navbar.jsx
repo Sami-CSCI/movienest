@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 
 const publicLinks = [
@@ -13,7 +13,6 @@ const publicLinks = [
 function Navbar() {
   const [open, setOpen] = useState(false);
   const { user, loading, logout } = useAuth();
-  const navigate = useNavigate();
 
   const links = [...publicLinks];
   if (user) links.push({ to: "/favourites", label: "Favourites" }, { to: "/dashboard", label: "Dashboard" });
@@ -23,7 +22,6 @@ function Navbar() {
   function handleLogout() {
     logout();
     setOpen(false);
-    navigate("/");
   }
 
   const logoutButton = user && (
