@@ -1,53 +1,148 @@
 # MovieNest
 
-MovieNest is a small movie website made for the CSCI426 Advanced Web Programming project (Phase 1).
-It helps people who spend too much time choosing what to watch: you can browse a short list of good movies,
-search and filter them by genre, open a page for each movie, and save the ones you like to a favourites list
-that stays saved in the browser (localStorage).
+MovieNest is a full stack movie website made for the CSCI426 Advanced Web Programming project.
+It helps people who spend too much time choosing what to watch: browse a list of good movies, search and filter
+them, save the ones you like to your account, and mark them as watched.
 
-Made by **Sami Zorkot** and **Issa Hammad**.
+- **Phase 1** (React website): Sami Zorkot and Issa Hammad. The code as it was then is in the tag `phase-1`.
+- **Phase 2** (Node.js server, MySQL database, accounts and dashboards): Sami Zorkot.
 
-Live website: https://sami-csci.github.io/movienest/
+Website: https://sami-csci.github.io/movienest/
 
-## Pages
+## Features
 
-| Page | Path | What it does |
-| --- | --- | --- |
-| Home | `/` | Intro and the top rated movies |
-| Movies | `/movies` | All movies with search and genre filter |
-| Movie details (dynamic) | `/movies/:id` | Details of one movie, add it to favourites |
-| Features | `/features` | What the website offers |
-| Favourites | `/favourites` | Add, list and delete favourites (saved as JSON in localStorage) |
-| About | `/about` | About the project and the team |
-| Contact | `/contact` | Contact form with validation |
+- Sign up and log in. Passwords are hashed with bcrypt and the login uses a JSON Web Token (JWT).
+- Two roles, **user** and **admin**. The server checks the role on every protected request.
+- Users save favourites, mark them as To watch or Watched, delete them, and see their dashboard.
+- Admins add, edit and delete movies, change roles, delete users, and read the contact messages.
+- Every form is validated on the server and shows clear errors.
+- Optional email notifications (welcome email, new contact message) with Brevo.
 
 ## Technologies
 
-- React 19 with Vite
-- React Router (HashRouter so it works on GitHub Pages)
-- Tailwind CSS 4
-- Untitled UI React components (Button and Badge) – https://www.untitledui.com/react/components
-- localStorage and JSON for the favourites
-- gh-pages for deployment
+| Part | Technologies |
+| --- | --- |
+| Frontend | React 19, Vite, React Router, Axios, Tailwind CSS 4, Untitled UI (Button and Badge) |
+| Backend | Node.js, Express 5, mysql2, bcryptjs, jsonwebtoken, cors, dotenv |
+| Database | MySQL |
+| Hosting | GitHub Pages (frontend), Railway (backend and MySQL) |
+
+## Folders
+
+```
+backend/
+  server.js        starts the API
+  db.js            MySQL connection
+  setup.js         creates the tables, starter movies and first admin
+  database/        schema.sql and seed.sql
+  middleware/      login check, admin check, error handling
+  routes/          auth, movies, favourites, messages, users
+  utils/           validation and email
+  test/            API tests
+src/               React website (pages, components, api.js, AuthContext.jsx)
+```
+
+## Database
+
+```mermaid
+erDiagram
+  users ||--o{ favourites : saves
+  movies ||--o{ favourites : "is saved in"
+  users { int id PK
+    varchar name
+    varchar email UK
+    varchar password_hash
+    enum role }
+  movies { int id PK
+    varchar title
+    smallint year
+    varchar genre
+    decimal rating }
+  favourites { int id PK
+    int user_id FK
+    int movie_id FK
+    enum status }
+  messages { int id PK
+    varchar email
+    varchar subject
+    text message
+    boolean is_read }
+```
+
+## API
+
+| Method | Address | Who | What |
+| --- | --- | --- | --- |
+| POST | `/api/auth/signup`, `/api/auth/login` | Everyone | Create an account, log in |
+| GET, PUT | `/api/auth/me` | Logged in | Read my account, change my name |
+| GET | `/api/movies`, `/api/movies/:id` | Everyone | Read movies |
+| POST, PUT, DELETE | `/api/movies`, `/api/movies/:id` | Admin | Add, edit, delete a movie |
+| GET, POST, PUT, DELETE | `/api/favourites`, `/api/favourites/:id` | Logged in | My own favourites |
+| POST | `/api/messages` | Everyone | Send a contact message |
+| GET, PUT, DELETE | `/api/messages`, `/api/messages/:id/read`, `/api/messages/:id` | Admin | Read, mark as read, delete |
+| GET, PUT, DELETE | `/api/users`, `/api/users/:id/role`, `/api/users/:id` | Admin | List users, change role, delete |
 
 ## Setup
 
-You need Node.js installed.
+You need Node.js 20 or newer and MySQL (for example XAMPP, with MySQL started).
 
-```bash
-git clone https://github.com/Sami-CSCI/movienest.git
-cd movienest
-npm install
-npm run dev
-```
+1. Start the backend:
 
-Then open the link shown in the terminal (usually http://localhost:5173).
+   ```bash
+   git clone https://github.com/Sami-CSCI/movienest.git
+   cd movienest/backend
+   npm install
+   cp .env.example .env
+   ```
 
-To build and publish to GitHub Pages:
+   Open `.env`, then fill in `JWT_SECRET`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 
-```bash
-npm run deploy
-```
+   ```bash
+   npm run dev
+   ```
+
+   The first start creates the database, the tables, the starter movies and the admin account.
+
+2. Start the website in a second terminal, from the `movienest` folder:
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+   Open http://localhost:5173
+
+To run the API tests: `cd backend`, then `npm test`. They use a separate database called `movienest_test`.
+
+## Deployment
+
+**Backend on Railway**
+
+1. Create a project with a MySQL database, and add a service from this GitHub repository.
+2. In the service settings, set the root directory to `/backend`.
+3. Add the variables:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DB_HOST` | `${{MySQL.MYSQLHOST}}` |
+   | `DB_PORT` | `${{MySQL.MYSQLPORT}}` |
+   | `DB_USER` | `${{MySQL.MYSQLUSER}}` |
+   | `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
+   | `DB_NAME` | `${{MySQL.MYSQLDATABASE}}` |
+   | `FRONTEND_URL` | `https://sami-csci.github.io` |
+   | `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | your own values |
+
+4. In Settings, Networking, generate a public domain.
+
+**Frontend on GitHub Pages**
+
+1. Create a file `.env.production` with the address of the backend:
+
+   ```
+   VITE_API_URL=https://your-backend.up.railway.app/api
+   ```
+
+2. Run `npm run deploy`.
 
 ## Screenshots
 
@@ -60,16 +155,31 @@ npm run deploy
 ### Movie details
 ![Movie details](screenshots/details.png)
 
+### Sign up, with validation
+![Sign up](screenshots/signup.png)
+
+### Log in
+![Log in](screenshots/login.png)
+
+### User dashboard
+![User dashboard](screenshots/dashboard.png)
+
 ### Favourites
 ![Favourites](screenshots/favourites.png)
 
-### Features
+### Admin: movies
+![Admin movies](screenshots/admin-movies.png)
+![Admin movie form](screenshots/admin-form.png)
+
+### Admin: users
+![Admin users](screenshots/admin-users.png)
+
+### Admin: messages
+![Admin messages](screenshots/admin-messages.png)
+
+### Features, About and Contact
 ![Features](screenshots/features.png)
-
-### About
 ![About](screenshots/about.png)
-
-### Contact
 ![Contact](screenshots/contact.png)
 
 ### Mobile
@@ -79,5 +189,6 @@ npm run deploy
 
 - The components inside `src/components/base` and the files in `src/styles` and `src/utils` come from
   [Untitled UI React](https://www.untitledui.com/react) (MIT license), added with the `untitledui` CLI.
-- The favourites page is based on the "React Favourites Application" from the course tutorial
+- The favourites page started from the "React Favourites Application" in the course tutorial
   *JSON, React and Local Storage*.
+- The backend follows the course tutorials *CRUD with React, Node and MySQL* and *TaskFlow*.
