@@ -7,7 +7,8 @@ them, save the ones you like to your account, and mark them as watched.
 - **Phase 1** (React website): Sami Zorkot and Issa Hammad. The code as it was then is in the tag `phase-1`.
 - **Phase 2** (Node.js server, MySQL database, accounts and dashboards): Sami Zorkot.
 
-Website: https://sami-csci.github.io/movienest/
+- Website: https://sami-csci.github.io/movienest/
+- API: https://movienest-production.up.railway.app/api/movies
 
 ## Features
 
@@ -138,10 +139,10 @@ To run the API tests: `cd backend`, then `npm test`. They use a separate databas
 
 **Frontend on GitHub Pages**
 
-1. Create a file `.env.production` with the address of the backend:
+1. Put in `.env.production` the address of the backend:
 
    ```
-   VITE_API_URL=https://your-backend.up.railway.app/api
+   VITE_API_URL=https://movienest-production.up.railway.app/api
    ```
 
 2. Run `npm run deploy`.
