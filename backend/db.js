@@ -5,6 +5,8 @@ const config = {
   port: process.env.DB_PORT || 3306,
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
+  // Proves that we are talking to the real database (needed on Railway)
+  serverPublicKey: process.env.DB_PUBLIC_KEY?.replaceAll("\\n", "\n"),
 };
 const database = process.env.DB_NAME || "movienest_db";
 

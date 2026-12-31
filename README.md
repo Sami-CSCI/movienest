@@ -129,7 +129,9 @@ To run the API tests: `cd backend`, then `npm test`. They use a separate databas
    | `DB_USER` | `${{MySQL.MYSQLUSER}}` |
    | `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
    | `DB_NAME` | `${{MySQL.MYSQLDATABASE}}` |
+   | `DB_PUBLIC_KEY` | the output of `awk '{printf "%s\\n", $0}' /var/lib/mysql/public_key.pem` in the MySQL console |
    | `FRONTEND_URL` | `https://sami-csci.github.io` |
+   | `PORT` | `5000` |
    | `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | your own values |
 
 4. In Settings, Networking, generate a public domain.
