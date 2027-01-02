@@ -26,7 +26,7 @@ them, save the ones you like to your account, and mark them as watched.
 | --- | --- |
 | Frontend | React 19, Vite, React Router, Axios, Tailwind CSS 4, Untitled UI (Button and Badge) |
 | Backend | Node.js, Express 5, mysql2, bcryptjs, jsonwebtoken, cors, dotenv |
-| Database | MySQL |
+| Database | MySQL (XAMPP and phpMyAdmin on a laptop) |
 | Hosting | GitHub Pages (frontend), Railway (backend and MySQL) |
 
 ## Folders
