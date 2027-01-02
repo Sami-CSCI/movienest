@@ -14,8 +14,9 @@ them, save the ones you like to your account, and mark them as watched.
 
 - Sign up and log in. Passwords are hashed with bcrypt and the login uses a JSON Web Token (JWT).
 - Two roles, **user** and **admin**. The server checks the role on every protected request.
-- Users save favourites, mark them as To watch or Watched, delete them, and see their dashboard.
-- Admins add, edit and delete movies, change roles, delete users, and read the contact messages.
+- Users and admins save movies to their own favourites, mark them as To watch or Watched, remove them, and see
+  their dashboard.
+- Admins add, edit and delete movies, see the registered users, change roles, delete users, and read the contact messages.
 - Every movie has a poster image, with a coloured card as a backup if the image cannot load.
 - Every form is validated on the server and shows clear errors.
 - Optional email notifications (welcome email, new contact message) with Brevo.
@@ -104,6 +105,7 @@ You need Node.js 20 or newer and MySQL (for example XAMPP, with MySQL started).
    ```
 
    The first start creates the database, the tables, the starter movies and the admin account.
+   To change the admin password later, edit `ADMIN_PASSWORD` and restart the server.
 
 2. Start the website in a second terminal, from the `movienest` folder:
 

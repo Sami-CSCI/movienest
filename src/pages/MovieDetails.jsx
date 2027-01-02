@@ -13,7 +13,7 @@ function MovieDetails() {
   const navigate = useNavigate();
   const [movie, setMovie] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [saved, setSaved] = useState(false);
+  const [favouriteId, setFavouriteId] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -33,11 +33,12 @@ function MovieDetails() {
 
   useEffect(() => {
     async function checkSaved() {
-      if (!user) return setSaved(false);
+      if (!user) return setFavouriteId(null);
 
       try {
         const res = await api.get("/favourites");
-        setSaved(res.data.some((item) => item.movie_id === Number(id)));
+        const favourite = res.data.find((item) => item.movie_id === Number(id));
+        setFavouriteId(favourite ? favourite.id : null);
       } catch (err) {
         setError(getErrorMessage(err));
       }
@@ -62,8 +63,19 @@ function MovieDetails() {
     setError("");
 
     try {
-      await api.post("/favourites", { movie_id: movie.id });
-      setSaved(true);
+      const res = await api.post("/favourites", { movie_id: movie.id });
+      setFavouriteId(res.data.id);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function handleRemove() {
+    setError("");
+
+    try {
+      await api.delete(`/favourites/${favouriteId}`);
+      setFavouriteId(null);
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -93,9 +105,11 @@ function MovieDetails() {
         <ErrorBox text={error} />
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button size="lg" onClick={handleSave} isDisabled={saved}>
-            {saved ? "Saved to favourites" : "Add to favourites"}
-          </Button>
+          {favouriteId ? (
+            <Button size="lg" color="secondary-destructive" onClick={handleRemove}>Remove from favourites</Button>
+          ) : (
+            <Button size="lg" onClick={handleSave}>Add to favourites</Button>
+          )}
           <Button size="lg" color="secondary" href="#/favourites">
             View favourites
           </Button>

@@ -116,6 +116,23 @@ test("favourites belong to one user", async () => {
   assert.equal(list.body[0].status, "Watched");
 });
 
+test("an admin can save and remove favourites too", async () => {
+  const made = await call("POST", "/api/favourites", { token: adminToken, body: { movie_id: 2 } });
+  assert.equal(made.status, 201);
+  assert.equal((await call("GET", "/api/favourites", { token: adminToken })).body.length, 1);
+  assert.equal((await call("DELETE", `/api/favourites/${made.body.id}`, { token: adminToken })).status, 200);
+  assert.equal((await call("GET", "/api/favourites", { token: adminToken })).body.length, 0);
+});
+
+test("the admin password follows the settings", async () => {
+  process.env.ADMIN_PASSWORD = "admin-pass-2";
+  await setupDatabase();
+  assert.equal((await call("POST", "/api/auth/login", { body: admin })).status, 401);
+  assert.equal((await call("POST", "/api/auth/login", { body: { ...admin, password: "admin-pass-2" } })).status, 200);
+  const [rows] = await db.query("SELECT id FROM users WHERE role = 'admin'");
+  assert.equal(rows.length, 1);
+});
+
 test("contact messages", async () => {
   const body = { name: "Omar", email: "omar@test.com", subject: "Hi", message: "Add a movie" };
   assert.equal((await call("POST", "/api/messages", { body: { ...body, email: "omar" } })).status, 400);

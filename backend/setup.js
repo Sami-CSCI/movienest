@@ -32,15 +32,16 @@ async function setupDatabase() {
       console.log("Added the starter movies");
     }
 
-    const [admins] = await connection.query("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
     const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
-    if (admins.length === 0 && ADMIN_EMAIL && ADMIN_PASSWORD) {
+    if (ADMIN_EMAIL && ADMIN_PASSWORD) {
+      // Creates the admin, or updates the password if this email already has an account
       const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, 10);
       await connection.query(
-        "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')",
+        `INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')
+         ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), role = 'admin'`,
         [ADMIN_NAME || "Admin", ADMIN_EMAIL.toLowerCase(), passwordHash]
       );
-      console.log("Created the admin account");
+      console.log("The admin account is ready");
     }
   } finally {
     await connection.end();
